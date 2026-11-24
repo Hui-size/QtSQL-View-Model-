@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/clinic">
+        <file>sql/schema.sql</file>
+        <file>sql/demo.sql</file>
+        <file>clinic.qss</file>
+    </qresource>
+</RCC>

@@ -1,0 +1,513 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ui version="4.0">
+    <class>MainWindow</class>
+    <widget class="QMainWindow" name="MainWindow">
+        <property name="windowTitle">
+            <string>医院诊疗信息管理系统</string>
+        </property>
+        <property name="geometry">
+            <rect>
+                <x>0</x>
+                <y>0</y>
+                <width>1240</width>
+                <height>780</height>
+            </rect>
+        </property>
+        <widget class="QWidget" name="centralWidget">
+            <layout class="QVBoxLayout" name="pageLayout">
+                <property name="leftMargin">
+                    <number>24</number>
+                </property>
+                <property name="topMargin">
+                    <number>24</number>
+                </property>
+                <property name="rightMargin">
+                    <number>24</number>
+                </property>
+                <property name="bottomMargin">
+                    <number>24</number>
+                </property>
+                <item>
+                    <widget class="QStackedWidget" name="pages">
+                        <widget class="QWidget" name="loginPage">
+                            <layout class="QHBoxLayout" name="loginOuter">
+                                <item>
+                                    <spacer name="loginLeft">
+                                        <property name="orientation">
+                                            <enum>Qt::Horizontal</enum>
+                                        </property>
+                                    </spacer>
+                                </item>
+                                <item>
+                                    <layout class="QVBoxLayout" name="loginCenter">
+                                        <item>
+                                            <spacer name="loginCenterTop">
+                                                <property name="orientation">
+                                                    <enum>Qt::Vertical</enum>
+                                                </property>
+                                            </spacer>
+                                        </item>
+                                        <item>
+                                            <widget class="QFrame" name="loginCard">
+                                                <property name="minimumSize">
+                                                    <size>
+                                                        <width>380</width>
+                                                        <height>0</height>
+                                                    </size>
+                                                </property>
+                                                <layout class="QVBoxLayout" name="loginCardLayout">
+                                                    <property name="leftMargin">
+                                                        <number>30</number>
+                                                    </property>
+                                                    <property name="topMargin">
+                                                        <number>30</number>
+                                                    </property>
+                                                    <property name="rightMargin">
+                                                        <number>30</number>
+                                                    </property>
+                                                    <property name="bottomMargin">
+                                                        <number>30</number>
+                                                    </property>
+                                                    <property name="spacing">
+                                                        <number>13</number>
+                                                    </property>
+                                                    <item>
+                                                        <widget class="QLabel" name="loginTitle">
+                                                            <property name="text">
+                                                                <string>登录诊疗系统</string>
+                                                            </property>
+                                                        </widget>
+                                                    </item>
+                                                    <item>
+                                                        <widget class="QLabel" name="usernameLabel">
+                                                            <property name="text">
+                                                                <string>用户名</string>
+                                                            </property>
+                                                        </widget>
+                                                    </item>
+                                                    <item>
+                                                        <widget class="QLineEdit" name="username">
+                                                            <property name="placeholderText">
+                                                                <string>请输入用户名</string>
+                                                            </property>
+                                                            <property name="maxLength">
+                                                                <number>32</number>
+                                                            </property>
+                                                        </widget>
+                                                    </item>
+                                                    <item>
+                                                        <widget class="QLabel" name="passwordLabel">
+                                                            <property name="text">
+                                                                <string>密码</string>
+                                                            </property>
+                                                        </widget>
+                                                    </item>
+                                                    <item>
+                                                        <widget class="QLineEdit" name="password">
+                                                            <property name="placeholderText">
+                                                                <string>请输入密码</string>
+                                                            </property>
+                                                            <property name="maxLength">
+                                                                <number>128</number>
+                                                            </property>
+                                                            <property name="echoMode">
+                                                                <enum>QLineEdit::Password</enum>
+                                                            </property>
+                                                        </widget>
+                                                    </item>
+                                                    <item>
+                                                        <widget class="QPushButton" name="loginButton">
+                                                            <property name="text">
+                                                                <string>登 录</string>
+                                                            </property>
+                                                        </widget>
+                                                    </item>
+                                                    <item>
+                                                        <widget class="QLabel" name="loginFeedback">
+                                                            <property name="text">
+                                                                <string />
+                                                            </property>
+                                                        </widget>
+                                                    </item>
+                                                    <item>
+                                                        <widget class="QLabel" name="demoHint">
+                                                            <property name="text">
+                                                                <string>演示账号  admin / 123456</string>
+                                                            </property>
+                                                        </widget>
+                                                    </item>
+                                                </layout>
+                                            </widget>
+                                        </item>
+                                        <item>
+                                            <spacer name="loginCenterBottom">
+                                                <property name="orientation">
+                                                    <enum>Qt::Vertical</enum>
+                                                </property>
+                                            </spacer>
+                                        </item>
+                                    </layout>
+                                </item>
+                                <item>
+                                    <spacer name="loginRight">
+                                        <property name="orientation">
+                                            <enum>Qt::Horizontal</enum>
+                                        </property>
+                                    </spacer>
+                                </item>
+                            </layout>
+                        </widget>
+                        <widget class="QWidget" name="welcomePage">
+                            <layout class="QHBoxLayout" name="welcomeOuter">
+                                <item>
+                                    <spacer name="welcomeLeft">
+                                        <property name="orientation">
+                                            <enum>Qt::Horizontal</enum>
+                                        </property>
+                                    </spacer>
+                                </item>
+                                <item>
+                                    <layout class="QVBoxLayout" name="welcomeCenter">
+                                        <item>
+                                            <spacer name="welcomeCenterTop">
+                                                <property name="orientation">
+                                                    <enum>Qt::Vertical</enum>
+                                                </property>
+                                            </spacer>
+                                        </item>
+                                        <item>
+                                            <widget class="QFrame" name="welcomeCard">
+                                                <property name="minimumSize">
+                                                    <size>
+                                                        <width>460</width>
+                                                        <height>0</height>
+                                                    </size>
+                                                </property>
+                                                <layout class="QVBoxLayout" name="welcomeCardLayout">
+                                                    <property name="leftMargin">
+                                                        <number>30</number>
+                                                    </property>
+                                                    <property name="topMargin">
+                                                        <number>30</number>
+                                                    </property>
+                                                    <property name="rightMargin">
+                                                        <number>30</number>
+                                                    </property>
+                                                    <property name="bottomMargin">
+                                                        <number>30</number>
+                                                    </property>
+                                                    <property name="spacing">
+                                                        <number>13</number>
+                                                    </property>
+                                                    <item>
+                                                        <widget class="QLabel" name="welcomeTitle">
+                                                            <property name="text">
+                                                                <string>欢迎使用诊疗系统</string>
+                                                            </property>
+                                                        </widget>
+                                                    </item>
+                                                    <item>
+                                                        <widget class="QLabel" name="welcomeUser">
+                                                            <property name="text">
+                                                                <string />
+                                                            </property>
+                                                        </widget>
+                                                    </item>
+                                                    <item>
+                                                        <widget class="QPushButton" name="patientButton">
+                                                            <property name="text">
+                                                                <string>进入患者管理</string>
+                                                            </property>
+                                                        </widget>
+                                                    </item>
+                                                </layout>
+                                            </widget>
+                                        </item>
+                                        <item>
+                                            <spacer name="welcomeCenterBottom">
+                                                <property name="orientation">
+                                                    <enum>Qt::Vertical</enum>
+                                                </property>
+                                            </spacer>
+                                        </item>
+                                    </layout>
+                                </item>
+                                <item>
+                                    <spacer name="welcomeRight">
+                                        <property name="orientation">
+                                            <enum>Qt::Horizontal</enum>
+                                        </property>
+                                    </spacer>
+                                </item>
+                            </layout>
+                        </widget>
+                        <widget class="QWidget" name="tablePage">
+                            <layout class="QVBoxLayout" name="tableLayout">
+                                <property name="spacing">
+                                    <number>14</number>
+                                </property>
+                                <item>
+                                    <widget class="QLabel" name="tableTitle">
+                                        <property name="text">
+                                            <string>患者信息</string>
+                                        </property>
+                                    </widget>
+                                </item>
+                                <item>
+                                    <widget class="QTableView" name="patientTable" />
+                                </item>
+                                <item>
+                                    <widget class="QLabel" name="tableStatus">
+                                        <property name="text">
+                                            <string />
+                                        </property>
+                                    </widget>
+                                </item>
+                            </layout>
+                        </widget>
+                        <widget class="QWidget" name="editPage">
+                            <layout class="QHBoxLayout" name="editOuter">
+                                <item>
+                                    <spacer name="formLeft">
+                                        <property name="orientation">
+                                            <enum>Qt::Horizontal</enum>
+                                        </property>
+                                    </spacer>
+                                </item>
+                                <item>
+                                    <layout class="QVBoxLayout" name="formCenter">
+                                        <item>
+                                            <spacer name="formCenterTop">
+                                                <property name="orientation">
+                                                    <enum>Qt::Vertical</enum>
+                                                </property>
+                                            </spacer>
+                                        </item>
+                                        <item>
+                                            <widget class="QFrame" name="editCard">
+                                                <property name="minimumSize">
+                                                    <size>
+                                                        <width>540</width>
+                                                        <height>0</height>
+                                                    </size>
+                                                </property>
+                                                <layout class="QVBoxLayout" name="editCardLayout">
+                                                    <property name="leftMargin">
+                                                        <number>30</number>
+                                                    </property>
+                                                    <property name="topMargin">
+                                                        <number>30</number>
+                                                    </property>
+                                                    <property name="rightMargin">
+                                                        <number>30</number>
+                                                    </property>
+                                                    <property name="bottomMargin">
+                                                        <number>30</number>
+                                                    </property>
+                                                    <property name="spacing">
+                                                        <number>13</number>
+                                                    </property>
+                                                    <item>
+                                                        <widget class="QLabel" name="editTitle">
+                                                            <property name="text">
+                                                                <string>患者信息</string>
+                                                            </property>
+                                                        </widget>
+                                                    </item>
+                                                    <item>
+                                                        <layout class="QFormLayout" name="patientForm">
+                                                            <property name="horizontalSpacing">
+                                                                <number>18</number>
+                                                            </property>
+                                                            <property name="verticalSpacing">
+                                                                <number>10</number>
+                                                            </property>
+                                                            <item row="0" column="0">
+                                                                <widget class="QLabel" name="field0">
+                                                                    <property name="text">
+                                                                        <string>患者编号</string>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="0" column="1">
+                                                                <widget class="QLineEdit" name="patientId">
+                                                                    <property name="readOnly">
+                                                                        <bool>true</bool>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="1" column="0">
+                                                                <widget class="QLabel" name="field1">
+                                                                    <property name="text">
+                                                                        <string>姓名 *</string>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="1" column="1">
+                                                                <widget class="QLineEdit" name="patientName">
+                                                                    <property name="placeholderText">
+                                                                        <string>请输入姓名</string>
+                                                                    </property>
+                                                                    <property name="maxLength">
+                                                                        <number>40</number>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="2" column="0">
+                                                                <widget class="QLabel" name="field2">
+                                                                    <property name="text">
+                                                                        <string>身份证号 *</string>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="2" column="1">
+                                                                <widget class="QLineEdit" name="idCard">
+                                                                    <property name="placeholderText">
+                                                                        <string>18 位，末位可为 X</string>
+                                                                    </property>
+                                                                    <property name="maxLength">
+                                                                        <number>18</number>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="3" column="0">
+                                                                <widget class="QLabel" name="field3">
+                                                                    <property name="text">
+                                                                        <string>性别 *</string>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="3" column="1">
+                                                                <widget class="QComboBox" name="sex" />
+                                                            </item>
+                                                            <item row="4" column="0">
+                                                                <widget class="QLabel" name="field4">
+                                                                    <property name="text">
+                                                                        <string>出生日期 *</string>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="4" column="1">
+                                                                <widget class="QLineEdit" name="birthDate">
+                                                                    <property name="maxLength">
+                                                                        <number>10</number>
+                                                                    </property>
+                                                                    <property name="placeholderText">
+                                                                        <string>YYYY-MM-DD，例如 2000-01-01</string>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="5" column="0">
+                                                                <widget class="QLabel" name="field5">
+                                                                    <property name="text">
+                                                                        <string>身高（cm）</string>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="5" column="1">
+                                                                <widget class="QDoubleSpinBox" name="height" />
+                                                            </item>
+                                                            <item row="6" column="0">
+                                                                <widget class="QLabel" name="field6">
+                                                                    <property name="text">
+                                                                        <string>体重（kg）</string>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="6" column="1">
+                                                                <widget class="QDoubleSpinBox" name="weight" />
+                                                            </item>
+                                                            <item row="7" column="0">
+                                                                <widget class="QLabel" name="field7">
+                                                                    <property name="text">
+                                                                        <string>手机号</string>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="7" column="1">
+                                                                <widget class="QLineEdit" name="mobile">
+                                                                    <property name="placeholderText">
+                                                                        <string>选填，11 位数字</string>
+                                                                    </property>
+                                                                    <property name="maxLength">
+                                                                        <number>11</number>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="8" column="0">
+                                                                <widget class="QLabel" name="field8">
+                                                                    <property name="text">
+                                                                        <string>创建时间</string>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item row="8" column="1">
+                                                                <widget class="QLineEdit" name="createdAt">
+                                                                    <property name="readOnly">
+                                                                        <bool>true</bool>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                        </layout>
+                                                    </item>
+                                                    <item>
+                                                        <widget class="QLabel" name="editFeedback">
+                                                            <property name="text">
+                                                                <string />
+                                                            </property>
+                                                        </widget>
+                                                    </item>
+                                                    <item>
+                                                        <layout class="QHBoxLayout" name="editButtons">
+                                                            <item>
+                                                                <spacer name="editLeft">
+                                                                    <property name="orientation">
+                                                                        <enum>Qt::Horizontal</enum>
+                                                                    </property>
+                                                                </spacer>
+                                                            </item>
+                                                            <item>
+                                                                <widget class="QPushButton" name="cancelButton">
+                                                                    <property name="text">
+                                                                        <string>取消</string>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                            <item>
+                                                                <widget class="QPushButton" name="saveButton">
+                                                                    <property name="text">
+                                                                        <string>保存</string>
+                                                                    </property>
+                                                                </widget>
+                                                            </item>
+                                                        </layout>
+                                                    </item>
+                                                </layout>
+                                            </widget>
+                                        </item>
+                                        <item>
+                                            <spacer name="formCenterBottom">
+                                                <property name="orientation">
+                                                    <enum>Qt::Vertical</enum>
+                                                </property>
+                                            </spacer>
+                                        </item>
+                                    </layout>
+                                </item>
+                                <item>
+                                    <spacer name="formRight">
+                                        <property name="orientation">
+                                            <enum>Qt::Horizontal</enum>
+                                        </property>
+                                    </spacer>
+                                </item>
+                            </layout>
+                        </widget>
+                    </widget>
+                </item>
+            </layout>
+        </widget>
+    </widget>
+    <resources />
+    <connections />
+</ui>

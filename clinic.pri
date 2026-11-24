@@ -1,0 +1,9 @@
+INCLUDEPATH += $$PWD
+SOURCES += $$PWD/database.cpp $$PWD/mainwindow.cpp
+HEADERS += $$PWD/database.h $$PWD/mainwindow.h
+FORMS += $$PWD/mainwindow.ui
+RESOURCES += $$PWD/resources.qrc
+OBJECTS_DIR = .obj
+MOC_DIR = .moc
+RCC_DIR = .rcc
+UI_DIR = .ui

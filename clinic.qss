@@ -1,0 +1,40 @@
+
+QMainWindow, QWidget#centralWidget { background: #edf3f5; color: #173540; }
+QWidget { font-family: "Microsoft YaHei UI"; font-size: 14px; }
+QToolBar { background: #fcfefe; border: 0; border-bottom: 1px solid #d8e5e8; spacing: 7px; padding: 8px 18px; }
+QLabel#brand { color: #0b565d; font-weight: 700; font-size: 19px; padding: 4px 8px; }
+QLabel#loginTitle, QLabel#welcomeTitle, QLabel#tableTitle, QLabel#editTitle {
+    color: #153c46; font-size: 25px; font-weight: 700;
+}
+QFrame#loginCard, QFrame#welcomeCard, QFrame#editCard {
+    background: #ffffff; border: 1px solid #d5e2e6; border-radius: 13px;
+}
+QLabel#demoHint, QLabel#tableStatus, QLabel#welcomeUser { color: #45616e; }
+QLabel#loginFeedback, QLabel#editFeedback { color: #a62930; min-height: 21px; }
+QPushButton, QToolButton {
+    background: #ffffff; border: 1px solid #c9dadf; border-radius: 6px; color: #1d4753; padding: 7px 13px;
+}
+QPushButton:hover, QToolButton:hover { background: #e6f4f3; border-color: #73aaa9; }
+QToolButton:disabled { color: #70868d; background: #edf2f3; }
+QPushButton#loginButton, QPushButton#patientButton, QPushButton#saveButton {
+    background: #096b68; border-color: #096b68; color: white; font-weight: 700;
+}
+QPushButton#loginButton:hover, QPushButton#patientButton:hover, QPushButton#saveButton:hover { background: #075a56; }
+QLineEdit, QComboBox, QDateEdit, QDoubleSpinBox {
+    background: #ffffff; border: 1px solid #bcd0d7; border-radius: 5px; padding: 4px 8px; min-height: 21px;
+}
+QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QDoubleSpinBox:focus { border-color: #087f7a; }
+QLineEdit:read-only { background: #edf3f5; color: #41636d; }
+QTableView {
+    background: #ffffff; alternate-background-color: #f0f7f7; color: #16333e;
+    border: 1px solid #cbdfe3; gridline-color: #e8f0f2;
+    selection-background-color: #c0e4df; selection-color: #143a42;
+}
+QTableView::item { padding: 4px 8px; }
+QHeaderView::section {
+    background: #dcebea; color: #1d4850; font-weight: 700; padding: 9px 8px;
+    border: 0; border-bottom: 1px solid #c4dada;
+}
+QStatusBar { color: #385866; background: #fcfefe; border-top: 1px solid #d8e5e8; }
+QStatusBar::item { border: none; }
+QStatusBar QLabel { padding: 4px 12px; }

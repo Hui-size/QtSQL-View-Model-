@@ -1,0 +1,7 @@
+*.pro.user*
+/build/
+/data/*.sqlite*
+Makefile*
+.qmake.stash
+debug/
+release/
