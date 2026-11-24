@@ -24,6 +24,23 @@ QLineEdit, QComboBox, QDateEdit, QDoubleSpinBox {
     background: #ffffff; border: 1px solid #bcd0d7; border-radius: 5px; padding: 4px 8px; min-height: 21px;
 }
 QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QDoubleSpinBox:focus { border-color: #087f7a; }
+QDoubleSpinBox {
+    min-height: 24px; padding-right: 82px;
+}
+QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {
+    subcontrol-origin: padding; subcontrol-position: center right;
+    width: 37px; height: 32px; border-left: 1px solid #c9dadf;
+    background: #f1f7f7;
+}
+QDoubleSpinBox::up-button { right: 38px; }
+QDoubleSpinBox::down-button { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover { background: #dceeed; }
+QDoubleSpinBox::up-button:pressed, QDoubleSpinBox::down-button:pressed { background: #b9dfdb; }
+QDoubleSpinBox::up-button:disabled, QDoubleSpinBox::down-button:disabled { background: #edf2f3; }
+QDoubleSpinBox::up-arrow { image: url(:/clinic/icons/step-up.svg); width: 12px; height: 8px; }
+QDoubleSpinBox::down-arrow { image: url(:/clinic/icons/step-down.svg); width: 12px; height: 8px; }
+QDoubleSpinBox::up-arrow:disabled, QDoubleSpinBox::up-arrow:off { image: url(:/clinic/icons/step-up-disabled.svg); }
+QDoubleSpinBox::down-arrow:disabled, QDoubleSpinBox::down-arrow:off { image: url(:/clinic/icons/step-down-disabled.svg); }
 QLineEdit:read-only { background: #edf3f5; color: #41636d; }
 QTableView {
     background: #ffffff; alternate-background-color: #f0f7f7; color: #16333e;

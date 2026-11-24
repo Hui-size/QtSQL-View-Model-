@@ -3,5 +3,9 @@
         <file>sql/schema.sql</file>
         <file>sql/demo.sql</file>
         <file>clinic.qss</file>
+        <file>icons/step-up.svg</file>
+        <file>icons/step-up-disabled.svg</file>
+        <file>icons/step-down.svg</file>
+        <file>icons/step-down-disabled.svg</file>
     </qresource>
 </RCC>

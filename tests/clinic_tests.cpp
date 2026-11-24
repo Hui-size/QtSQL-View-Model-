@@ -3,6 +3,7 @@
 
 #include <QComboBox>
 #include <QDir>
+#include <QDoubleSpinBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -159,6 +160,24 @@ private slots:
         QCOMPARE(field("patientId")->text(), id);
         QCOMPARE(dateEdit->text(), "1999-06-12");
         QCOMPARE(widget<QComboBox>(window, "sex")->currentData().toInt(), 2);
+        for (const char *name : {"height", "weight"}) {
+            auto *box = widget<QDoubleSpinBox>(window, name);
+            box->setValue(160.0);
+            const auto press = [box](int distanceFromRight, int y) {
+                const QPoint point(box->width() - distanceFromRight, y);
+                QWidget *receiver = box->childAt(point);
+                if (!receiver)
+                    receiver = box;
+                QTest::mouseClick(receiver, Qt::LeftButton, Qt::NoModifier,
+                                  receiver->mapFrom(box, point));
+            };
+            for (int y : {4, box->height() / 2, box->height() - 5}) {
+                press(57, y);
+                QCOMPARE(box->value(), 161.0);
+                press(19, y);
+                QCOMPARE(box->value(), 160.0);
+            }
+        }
         screenshot("editor");
         field("patientName")->setText(QStringLiteral("改名后的患者"));
         widget<QComboBox>(window, "sex")->setCurrentIndex(1);
@@ -171,6 +190,8 @@ private slots:
         QCOMPARE(model->index(0, PatientModel::Sex).data().toString(), QStringLiteral("男"));
         QCOMPARE(scalar(db, "SELECT NAME FROM Patient WHERE ID_CARD='00000019990612001X'").toString(),
                  QStringLiteral("改名后的患者"));
+        QCOMPARE(scalar(db, "SELECT HEIGHT FROM Patient WHERE ID_CARD='00000019990612001X'").toDouble(), 160.0);
+        QCOMPARE(scalar(db, "SELECT WEIGHT FROM Patient WHERE ID_CARD='00000019990612001X'").toDouble(), 160.0);
         QCOMPARE(scalar(db, "SELECT ID FROM Patient WHERE ID_CARD='00000019990612001X'").toString(), id);
         QCOMPARE(scalar(db, "SELECT CREATEDTIMESTAMP FROM Patient WHERE ID_CARD='00000019990612001X'").toString(), created);
 
