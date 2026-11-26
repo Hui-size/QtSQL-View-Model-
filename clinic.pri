@@ -1,6 +1,6 @@
 INCLUDEPATH += $$PWD
-SOURCES += $$PWD/database.cpp $$PWD/mainwindow.cpp
-HEADERS += $$PWD/database.h $$PWD/mainwindow.h
+SOURCES += $$PWD/database.cpp $$PWD/managementdata.cpp $$PWD/mainwindow.cpp $$PWD/managementpage.cpp
+HEADERS += $$PWD/database.h $$PWD/mainwindow.h $$PWD/managementpage.h
 FORMS += $$PWD/mainwindow.ui
 RESOURCES += $$PWD/resources.qrc
 OBJECTS_DIR = .obj

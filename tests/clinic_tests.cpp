@@ -3,6 +3,8 @@
 
 #include <QComboBox>
 #include <QDir>
+#include <QDialog>
+#include <functional>
 #include <QDoubleSpinBox>
 #include <QLabel>
 #include <QLineEdit>
@@ -219,10 +221,198 @@ private slots:
         QCOMPARE(scalar(db, "SELECT COUNT(*) FROM Patient").toInt(), 3);
         QCOMPARE(scalar(db, "PRAGMA integrity_check").toString(), "ok");
 
+        QCOMPARE(scalar(db, "SELECT COUNT(*) FROM History WHERE ENTITY='患者'").toInt(), 3);
         action(window, QStringLiteral("退出登录"))->trigger();
         QCOMPARE(stack->currentWidget()->objectName(), "loginPage");
         QVERIFY(field("password")->text().isEmpty());
     }
+    void optionalManagement()
+    {
+        QTemporaryDir temp(QDir::tempPath() + "/clinic-management-XXXXXX");
+        QVERIFY(temp.isValid());
+        const QString path = temp.filePath("clinic.sqlite");
+        QString error;
+        {
+            ClinicDatabase fixture;
+            QVERIFY2(fixture.open(path, error), qPrintable(error));
+            QSqlQuery q(fixture.connection());
+            // Recreate the previous release's schema without touching the delivery database.
+            QVERIFY(q.exec("DROP TABLE History"));
+            QVERIFY(q.exec("DROP TABLE Doctor"));
+            QVERIFY(q.exec("DROP TABLE Department"));
+            QVERIFY(q.exec("PRAGMA user_version = 0"));
+            QVERIFY(q.exec("UPDATE Patient SET NAME='Legacy patient' WHERE MOBILEPHONE='00000000001'"));
+        }
+
+        ClinicDatabase clinic;
+        ClinicDatabase observer;
+        QVERIFY2(clinic.open(path, error), qPrintable(error));
+        QVERIFY2(observer.open(path, error), qPrintable(error));
+        auto db = observer.connection();
+        QCOMPARE(scalar(db, "PRAGMA user_version").toInt(), 1);
+        QCOMPARE(scalar(db, "PRAGMA foreign_keys").toInt(), 1);
+        QCOMPARE(scalar(db, "SELECT NAME FROM Patient WHERE MOBILEPHONE='00000000001'").toString(), "Legacy patient");
+        QCOMPARE(scalar(db, "SELECT COUNT(*) FROM User").toInt(), 1);
+        QCOMPARE(scalar(db, "SELECT COUNT(*) FROM Doctor").toInt(), 3);
+        QCOMPARE(scalar(db, "SELECT COUNT(*) FROM Department").toInt(), 3);
+        QCOMPARE(scalar(db, "SELECT COUNT(*) FROM History").toInt(), 0);
+        QVERIFY(!clinic.saveDepartment({}, "Unauthenticated", error));
+
+        MainWindow window(clinic);
+        window.show();
+        auto *stack = widget<QStackedWidget>(window, "pages");
+        const auto click = [](QObject &parent, const char *name) {
+            QTest::mouseClick(widget<QPushButton>(parent, name), Qt::LeftButton);
+        };
+        widget<QLineEdit>(window, "username")->setText("admin");
+        widget<QLineEdit>(window, "password")->setText("123456");
+        click(window, "loginButton");
+        QCOMPARE(stack->currentWidget()->objectName(), "welcomePage");
+        click(window, "departmentButton");
+        auto *department = stack->currentWidget();
+        QCOMPARE(department->objectName(), "departmentPage");
+        auto *departmentTable = widget<QTableView>(*department, "managementTable");
+        const auto search = [&](QWidget &page, const QString &text) {
+            widget<QLineEdit>(page, "managementSearch")->setText(text);
+            click(page, "managementFind");
+        };
+        const auto selectFirst = [&](QTableView &view) {
+            view.selectRow(0);
+        };
+        const auto edit = [&](QWidget &page, const char *button,
+                              const std::function<void(QDialog &)> &fill) {
+            QTimer::singleShot(0, &window, [fill] {
+                auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(dialog);
+                fill(*dialog);
+            });
+            click(page, button);
+        };
+
+        edit(*department, "managementAdd", [&](QDialog &dialog) {
+            widget<QLineEdit>(dialog, "managementName")->setText(QStringLiteral("测试科室"));
+            click(dialog, "managementSave");
+            if (dialog.isVisible())
+                dialog.reject();
+        });
+        QCOMPARE(departmentTable->model()->rowCount(), 4);
+        search(*department, QStringLiteral("测试科室"));
+        QCOMPARE(departmentTable->model()->rowCount(), 1);
+        selectFirst(*departmentTable);
+        edit(*department, "managementEdit", [&](QDialog &dialog) {
+            widget<QLineEdit>(dialog, "managementName")->setText(QStringLiteral("测试门诊"));
+            click(dialog, "managementSave");
+            if (dialog.isVisible())
+                dialog.reject();
+        });
+        QCOMPARE(scalar(db, "SELECT COUNT(*) FROM Department WHERE NAME='测试门诊'").toInt(), 1);
+        const auto deptId = scalar(db, "SELECT ID FROM Department WHERE NAME='测试门诊'").toString();
+
+        action(window, QStringLiteral("返回"))->trigger();
+        QCOMPARE(stack->currentWidget()->objectName(), "welcomePage");
+        click(window, "doctorButton");
+        auto *doctor = stack->currentWidget();
+        QCOMPARE(doctor->objectName(), "doctorPage");
+        auto *doctorTable = widget<QTableView>(*doctor, "managementTable");
+        edit(*doctor, "managementAdd", [&](QDialog &dialog) {
+            widget<QLineEdit>(dialog, "managementEmployeeNo")->setText("D999");
+            widget<QLineEdit>(dialog, "managementName")->setText(QStringLiteral("测试医生"));
+            auto *combo = widget<QComboBox>(dialog, "managementDepartment");
+            combo->setCurrentIndex(combo->findData(deptId));
+            click(dialog, "managementSave");
+            if (dialog.isVisible())
+                dialog.reject();
+        });
+        QCOMPARE(doctorTable->model()->rowCount(), 4);
+        search(*doctor, "d999");
+        QCOMPARE(doctorTable->model()->rowCount(), 1);
+        QCOMPARE(doctorTable->model()->index(0, 3).data().toString(), QStringLiteral("测试门诊"));
+        selectFirst(*doctorTable);
+        edit(*doctor, "managementEdit", [&](QDialog &dialog) {
+            widget<QLineEdit>(dialog, "managementName")->setText(QStringLiteral("已修改医生"));
+            click(dialog, "managementSave");
+            if (dialog.isVisible())
+                dialog.reject();
+        });
+        QCOMPARE(scalar(db, "SELECT NAME FROM Doctor WHERE EMPLOYEENO='D999'").toString(), QStringLiteral("已修改医生"));
+        QVERIFY(!clinic.saveDoctor({}, "d999", "Duplicate", deptId, error));
+        QVERIFY(error.contains(QStringLiteral("工号已使用")));
+
+        const auto confirm = [&](QWidget &page, const QString &answer) {
+            QTimer::singleShot(0, &window, [answer] {
+                auto *modal = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+                QVERIFY(modal);
+                for (auto *button : modal->buttons()) {
+                    if (button->text() == answer) {
+                        button->click();
+                        return;
+                    }
+                }
+                modal->reject();
+                QFAIL("Management delete button missing");
+            });
+            click(page, "managementDelete");
+        };
+        action(window, QStringLiteral("返回"))->trigger();
+        click(window, "departmentButton");
+        search(*department, QStringLiteral("测试门诊"));
+        QCOMPARE(departmentTable->model()->rowCount(), 1);
+        selectFirst(*departmentTable);
+        confirm(*department, QStringLiteral("删除"));
+        QVERIFY(widget<QLabel>(*department, "managementStatus")->text().contains(QStringLiteral("仍有医生")));
+        QCOMPARE(scalar(db, "SELECT COUNT(*) FROM Department").toInt(), 4);
+
+        action(window, QStringLiteral("返回"))->trigger();
+        click(window, "doctorButton");
+        search(*doctor, "d999");
+        QCOMPARE(doctorTable->model()->rowCount(), 1);
+        selectFirst(*doctorTable);
+        confirm(*doctor, QStringLiteral("取消"));
+        QCOMPARE(scalar(db, "SELECT COUNT(*) FROM Doctor").toInt(), 4);
+        confirm(*doctor, QStringLiteral("删除"));
+        QCOMPARE(doctorTable->model()->rowCount(), 0);
+        QCOMPARE(scalar(db, "SELECT COUNT(*) FROM Doctor").toInt(), 3);
+
+        action(window, QStringLiteral("返回"))->trigger();
+        click(window, "departmentButton");
+        search(*department, QStringLiteral("测试门诊"));
+        QCOMPARE(departmentTable->model()->rowCount(), 1);
+        selectFirst(*departmentTable);
+        confirm(*department, QStringLiteral("删除"));
+        QCOMPARE(departmentTable->model()->rowCount(), 0);
+        QCOMPARE(scalar(db, "SELECT COUNT(*) FROM Department").toInt(), 3);
+
+        {
+            QSqlQuery fault(db);
+            QVERIFY(fault.exec("CREATE TRIGGER history_unavailable BEFORE INSERT ON History "
+                               "BEGIN SELECT RAISE(ABORT, 'simulated write failure'); END"));
+            QVERIFY(!clinic.saveDepartment({}, "Rolled back", error));
+            QVERIFY(error.contains(QStringLiteral("操作记录保存失败")));
+            QCOMPARE(scalar(db, "SELECT COUNT(*) FROM Department").toInt(), 3);
+            QCOMPARE(scalar(db, "SELECT COUNT(*) FROM History").toInt(), 7);
+            QVERIFY(fault.exec("DROP TRIGGER history_unavailable"));
+        }
+        action(window, QStringLiteral("返回"))->trigger();
+        click(window, "historyButton");
+        auto *history = stack->currentWidget();
+        QCOMPARE(history->objectName(), "historyPage");
+        auto *historyModel = widget<QTableView>(*history, "managementTable")->model();
+        QCOMPARE(historyModel->rowCount(), 7);
+        search(*history, QStringLiteral("医生"));
+        QCOMPARE(historyModel->rowCount(), 3);
+        QCOMPARE(historyModel->index(0, 1).data().toString(), "admin");
+        search(*history, "no matching record");
+        QCOMPARE(historyModel->rowCount(), 0);
+        action(window, QStringLiteral("退出登录"))->trigger();
+        QCOMPARE(stack->currentWidget()->objectName(), "loginPage");
+        QCOMPARE(scalar(db, "SELECT COUNT(*) FROM History WHERE EVENT='退出登录'").toInt(), 1);
+        ClinicDatabase reopened;
+        QVERIFY2(reopened.open(path, error), qPrintable(error));
+        QCOMPARE(scalar(reopened.connection(), "SELECT COUNT(*) FROM History").toInt(), 8);
+        QCOMPARE(scalar(db, "SELECT COUNT(*) FROM pragma_foreign_key_check").toInt(), 0);
+        QCOMPARE(scalar(db, "PRAGMA integrity_check").toString(), "ok");
+    }
+
 };
 
 QTEST_MAIN(ClinicTests)

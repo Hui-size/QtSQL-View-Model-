@@ -38,8 +38,15 @@ bool executeChange(QSqlQuery &query, QString &error)
 {
     if (!query.exec()) {
         const auto sqlError = query.lastError();
-        error = sqlError.databaseText().contains("Patient.ID_CARD")
-            ? QStringLiteral("该身份证号已登记，请检查后重试。") : sqlError.text();
+        const QString detail = sqlError.databaseText();
+        if (detail.contains("Patient.ID_CARD"))
+            error = QStringLiteral("该身份证号已登记，请检查后重试。");
+        else if (detail.contains("Doctor.EMPLOYEENO"))
+            error = QStringLiteral("该医生工号已使用，请检查后重试。");
+        else if (detail.contains("Department.NAME"))
+            error = QStringLiteral("该科室名称已存在，请检查后重试。");
+        else
+            error = sqlError.text();
         return false;
     }
     if (query.numRowsAffected() != 1) {
@@ -75,6 +82,8 @@ ClinicDatabase::~ClinicDatabase()
 
 bool ClinicDatabase::open(const QString &path, QString &error)
 {
+    error.clear();
+    userId.clear();
     database.setConnectOptions("QSQLITE_BUSY_TIMEOUT=1500");
     database.setDatabaseName(path);
     if (!database.open()) {
@@ -90,8 +99,13 @@ bool ClinicDatabase::open(const QString &path, QString &error)
 
 bool ClinicDatabase::initialize(QString &error)
 {
-    // Serialize the first launch and roll back both schema and seed data on failure.
+    // SQLite applies the foreign-key setting per connection, before a transaction starts.
     QSqlQuery query(database);
+    if (!query.exec("PRAGMA foreign_keys = ON")) {
+        error = query.lastError().text();
+        return false;
+    }
+    // Schema creation and migration share a transaction, including the demo data.
     if (!query.exec("BEGIN IMMEDIATE")) {
         error = query.lastError().text();
         return false;
@@ -111,7 +125,7 @@ bool ClinicDatabase::initialize(QString &error)
         && query.exec("SELECT ID, ID_CARD, NAME, SEX, DOB, HEIGHT, WEIGHT, MOBILEPHONE, "
                       "CREATEDTIMESTAMP FROM Patient LIMIT 0")) {
         query.finish();
-        if (query.exec("COMMIT"))
+        if (upgrade(error) && query.exec("COMMIT"))
             return true;
     }
     if (error.isEmpty())
@@ -120,11 +134,46 @@ bool ClinicDatabase::initialize(QString &error)
     return false;
 }
 
-ClinicDatabase::LoginResult ClinicDatabase::authenticate(
-    const QString &username, const QString &password, QString &fullName, QString &error) const
+bool ClinicDatabase::upgrade(QString &error)
 {
     QSqlQuery query(database);
-    query.prepare("SELECT FULLNAME, PASSWORD_SALT, PASSWORD_HASH FROM User WHERE USERNAME = ?");
+    if (!query.exec("PRAGMA user_version") || !query.next()) {
+        error = query.lastError().text();
+        return false;
+    }
+    const int version = query.value(0).toInt();
+    query.finish();
+
+    if (version == 0) {
+        if (!runScript(database, ":/clinic/sql/optional_schema.sql", error)
+            || !runScript(database, ":/clinic/sql/optional_demo.sql", error)) {
+            return false;
+        }
+        if (!query.exec("PRAGMA user_version = 1")) {
+            error = query.lastError().text();
+            return false;
+        }
+    } else if (version != 1) {
+        error = QStringLiteral("此数据库的结构版本不受支持。");
+        return false;
+    }
+
+    for (const auto table : {ManagementTable::Departments, ManagementTable::Doctors, ManagementTable::History}) {
+        const QSqlQuery check = managementQuery(table, {});
+        if (check.lastError().isValid()) {
+            error = check.lastError().text();
+            return false;
+        }
+    }
+    return true;
+}
+
+ClinicDatabase::LoginResult ClinicDatabase::authenticate(
+    const QString &username, const QString &password, QString &fullName, QString &error)
+{
+    userId.clear();
+    QSqlQuery query(database);
+    query.prepare("SELECT FULLNAME, PASSWORD_SALT, PASSWORD_HASH, ID FROM User WHERE USERNAME = ?");
     query.addBindValue(username.trimmed());
     if (!query.exec()) {
         error = query.lastError().text();
@@ -135,7 +184,14 @@ ClinicDatabase::LoginResult ClinicDatabase::authenticate(
             QByteArray::fromHex(query.value(1).toByteArray()), 120000, 32).toHex()) {
         return LoginResult::Rejected;
     }
-    fullName = query.value(0).toString();
+    const QString name = query.value(0).toString();
+    userId = query.value(3).toString();
+    query.finish();
+    if (!appendHistory(QStringLiteral("登录"), QStringLiteral("系统"), {}, error)) {
+        userId.clear();
+        return LoginResult::Error;
+    }
+    fullName = name;
     return LoginResult::Accepted;
 }
 
@@ -184,8 +240,10 @@ bool ClinicDatabase::save(Patient &patient, QString &error) const
     query.addBindValue(id);
     if (adding)
         query.addBindValue(createdAt);
-    if (!executeChange(query, error))
+    if (!changeWithHistory(query, adding ? QStringLiteral("新增") : QStringLiteral("修改"),
+                           QStringLiteral("患者"), id, error)) {
         return false;
+    }
 
     patient.id = id;
     patient.createdAt = createdAt;
@@ -197,7 +255,29 @@ bool ClinicDatabase::remove(const QString &id, QString &error) const
     QSqlQuery query(database);
     query.prepare("DELETE FROM Patient WHERE ID = ?");
     query.addBindValue(id);
-    return executeChange(query, error);
+    return changeWithHistory(query, QStringLiteral("删除"), QStringLiteral("患者"), id, error);
+}
+
+bool ClinicDatabase::changeWithHistory(QSqlQuery &query, const QString &event, const QString &entity,
+                                       const QString &id, QString &error) const
+{
+    if (userId.isEmpty()) {
+        error = QStringLiteral("请先登录再执行操作。");
+        return false;
+    }
+
+    QSqlQuery transaction(database);
+    if (!transaction.exec("BEGIN IMMEDIATE")) {
+        error = transaction.lastError().text();
+        return false;
+    }
+    if (executeChange(query, error) && appendHistory(event, entity, id, error)) {
+        if (transaction.exec("COMMIT"))
+            return true;
+        error = transaction.lastError().text();
+    }
+    transaction.exec("ROLLBACK");
+    return false;
 }
 
 bool PatientModel::reload(const QSqlDatabase &db, const QString &keyword, QString &error)

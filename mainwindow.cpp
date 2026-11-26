@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "managementpage.h"
 #include "ui_mainwindow.h"
 
 #include <QDataWidgetMapper>
@@ -52,6 +53,7 @@ MainWindow::MainWindow(ClinicDatabase &database, QWidget *parent)
     statusBar()->addPermanentWidget(new QLabel(tr("开发者  龙智森  ·  学号 2024414290224"), this));
     createToolBars();
     configureEditor();
+    configureManagement();
 
     auto *table = ui->patientTable;
     table->setModel(patients);
@@ -159,11 +161,27 @@ void MainWindow::configureEditor()
     mapper->addMapping(ui->createdAt, CreatedAt);
 }
 
+void MainWindow::configureManagement()
+{
+    using Table = ClinicDatabase::ManagementTable;
+    const std::array sections{Table::Doctors, Table::Departments, Table::History};
+    const std::array buttons{ui->doctorButton, ui->departmentButton, ui->historyButton};
+    for (size_t i = 0; i < sections.size(); ++i) {
+        auto *page = new ManagementPage(database, sections[i], ui->pages);
+        managementPages[i] = page;
+        ui->pages->addWidget(page);
+        connect(buttons[i], &QPushButton::clicked, this, [this, page] {
+            showPage(page);
+            page->refresh();
+        });
+    }
+}
+
 void MainWindow::showPage(QWidget *page)
 {
     ui->pages->setCurrentWidget(page);
     patientTools->setVisible(page == ui->tablePage);
-    backAction->setVisible(page == ui->tablePage || page == ui->editPage);
+    backAction->setVisible(page != ui->loginPage && page != ui->welcomePage);
     logoutAction->setVisible(page != ui->loginPage);
     updateSelection();
     if (page == ui->loginPage)
@@ -193,6 +211,10 @@ void MainWindow::login()
 
 void MainWindow::logout()
 {
+    QString error;
+    const bool logged = database.endSession(error);
+    for (auto *page : managementPages)
+        page->clear();
     patients->clear();
     keyword.clear();
     searchInput->clear();
@@ -201,6 +223,8 @@ void MainWindow::logout()
     ui->loginFeedback->clear();
     ui->welcomeUser->clear();
     showPage(ui->loginPage);
+    if (!logged)
+        ui->loginFeedback->setText(error);
 }
 
 void MainWindow::refresh(const QString &message)

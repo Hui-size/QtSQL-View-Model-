@@ -3,9 +3,11 @@
 #include "database.h"
 
 #include <QMainWindow>
+#include <array>
 #include <memory>
 
 class QAction;
+class ManagementPage;
 class QDataWidgetMapper;
 class QLineEdit;
 class QStandardItemModel;
@@ -24,6 +26,7 @@ private:
     void showPage(QWidget *page);
     void createToolBars();
     void configureEditor();
+    void configureManagement();
     void login();
     void logout();
     void refresh(const QString &message = {});
@@ -35,6 +38,7 @@ private:
     ClinicDatabase &database;
     std::unique_ptr<Ui::MainWindow> ui;
     PatientModel *patients;
+    std::array<ManagementPage *, 3> managementPages{};
     QStandardItemModel *draft = nullptr;
     QDataWidgetMapper *mapper = nullptr;
     QToolBar *patientTools = nullptr;
